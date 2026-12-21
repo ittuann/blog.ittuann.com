@@ -8,7 +8,7 @@ This project was created by [@ittuann](https://github.com/ittuann) and released 
 
 ## Tech Stack
 
-- Framework: Astro 7, with React integration, TypeScript.
+- Framework: Astro 7, with React integration, TypeScript
 - Styling: Tailwind CSS 4
 - Components: shadcn/ui, Magic UI, React Bits
 - Animation: Motion
@@ -76,6 +76,8 @@ Most color variables come in pairs: a surface and a foreground that meets contra
 | `input`                                  | Form field background only                                  | Anywhere outside form fields                        |
 | `ring`                                   | Focus-visible outlines, active selection halos              | Persistent decoration                               |
 
+Directory `src/components/ui/` is only used to contain shadcn/ui (Magic UI and React Bits) components code.
+
 The `@theme` directive in `global.css`. No `tailwind.config.*` file.
 
 Dark mode is toggled via the `.dark` class on the root element, stored in `localStorage` under the `theme` key (you can refer to see `ThemeToggle.tsx` and the inline script in `BaseHead.astro`).
@@ -84,15 +86,17 @@ Dark mode is toggled via the `.dark` class on the root element, stored in `local
 
 - React components use `.tsx`. Astro components use `.astro`. React components are hydrated via `client:idle` or `client:visible`.
 
-- `.astro` Astro components for layout and static rendering.
-- `.tsx` React components for interactivity.
+- `.astro` Astro components mainly for static rendering. `.tsx` React components mainly for interactivity.
 
 - shadcn components are configured via `components.json`. With additional registries Magic UI and React Bits.
 
 - Animations mainly use the `motion/react` library.
+
 - Client-side state uses `zustand` (`create` from `zustand`). Co-locate the store in the component file when the state is local to one component; create a dedicated `src/store/` file only when state is shared across multiple components.
 
 - Need to write code comments.
+
+- You can take more time, no problem it's not urgent, and I prefer it to have high code quality and polished results. Don't compromise quality.
 
 ## Markdown Posts frontmatter
 
