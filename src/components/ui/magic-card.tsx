@@ -16,6 +16,8 @@ interface MagicCardBaseProps {
   gradientFrom?: string
   gradientTo?: string
   gradientBorderColor?: string
+  /** Keep card surface transparent instead of filling with solid `--color-background` */
+  transparent?: boolean
 }
 
 interface MagicCardGradientProps extends MagicCardBaseProps {
@@ -63,6 +65,7 @@ export function MagicCard(props: MagicCardProps) {
     gradientFrom = "#9E7AFF",
     gradientTo = "#FE8BBB",
     gradientBorderColor = "var(--color-border)",
+    transparent = false,
     mode = "gradient",
   } = props
 
@@ -156,39 +159,72 @@ export function MagicCard(props: MagicCardProps) {
     }
   }, [reset])
 
+  const opaqueBackground = useMotionTemplate`
+    linear-gradient(var(--color-background) 0 0) padding-box,
+    radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
+      ${gradientFrom},
+      ${gradientTo},
+      ${gradientBorderColor} 100%
+    ) border-box
+  `
+
+  // Border-only spotlight gradient used with CSS mask-composite when `transparent` is true
+  const borderRingBackground = useMotionTemplate`
+    radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
+      ${gradientFrom},
+      ${gradientTo},
+      ${gradientBorderColor} 100%
+    )
+  `
+
+  const spotlightBackground = useMotionTemplate`
+    radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
+      ${gradientColor},
+      transparent 100%
+    )
+  `
+
   return (
     <motion.div
       className={cn(
-        "group relative isolate overflow-hidden rounded-[inherit] border border-transparent",
+        "group relative isolate overflow-hidden rounded-[inherit]",
+        !transparent && "border border-transparent",
         className
       )}
       onPointerMove={handlePointerMove}
       onPointerLeave={() => reset("leave")}
       onPointerEnter={() => reset("enter")}
-      style={{
-        background: useMotionTemplate`
-          linear-gradient(var(--color-background) 0 0) padding-box,
-          radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
-            ${gradientFrom},
-            ${gradientTo},
-            ${gradientBorderColor} 100%
-          ) border-box
-        `,
-      }}
+      style={transparent ? undefined : { background: opaqueBackground }}
     >
-      <div className="bg-background absolute inset-px z-20 rounded-[inherit]" />
+      {!transparent && (
+        <div className="bg-background absolute inset-px z-20 rounded-[inherit]" />
+      )}
+
+      {transparent && (
+        <motion.div
+          suppressHydrationWarning
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-50 rounded-[inherit] p-px"
+          style={{
+            background: borderRingBackground,
+            WebkitMask:
+              "linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0)",
+            WebkitMaskComposite: "xor",
+            mask: "linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0)",
+            maskComposite: "exclude",
+          }}
+        />
+      )}
 
       {mode === "gradient" && (
         <motion.div
           suppressHydrationWarning
-          className="pointer-events-none absolute inset-px z-30 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          className={cn(
+            "pointer-events-none absolute z-30 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100",
+            transparent ? "inset-0" : "inset-px"
+          )}
           style={{
-            background: useMotionTemplate`
-              radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
-                ${gradientColor},
-                transparent 100%
-              )
-            `,
+            background: spotlightBackground,
             opacity: gradientOpacity,
           }}
         />

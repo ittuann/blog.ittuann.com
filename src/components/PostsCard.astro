@@ -10,9 +10,11 @@ import { getFallbackImage } from "../utils/getFallbackImage.ts";
 
 interface Props {
   posts: CollectionEntry<"posts">[];
+  // Render card with a translucent surface so underlying background animations show through
+  transparent?: boolean;
 }
 
-const { posts } = Astro.props;
+const { posts, transparent = true } = Astro.props;
 ---
 
 <div class="grid grid-cols-1 gap-6">
@@ -22,11 +24,20 @@ const { posts } = Astro.props;
         <MagicCard
           client:visible
           gradientColor="#7fabde"
+          gradientOpacity={transparent ? 0.35 : 0.8}
           gradientSize={150}
           gradientBorderColor="transparent"
+          transparent={transparent}
           className="rounded-3xl p-0"
         >
-          <article class="group bg-muted/50 hover:border-border/30 hover:bg-secondary/50 flex w-full flex-col items-center gap-6 rounded-3xl border border-transparent p-3 transition-all md:flex-row">
+          <article
+            class:list={[
+              "group flex w-full flex-col items-center gap-6 rounded-3xl border p-3 transition-all duration-300 md:flex-row",
+              transparent
+                ? "border-border/45 bg-muted/40 hover:border-primary/25 hover:bg-secondary/50 hover:shadow-primary/5 dark:border-border dark:bg-muted/35 dark:hover:bg-secondary/60 hover:shadow-lg"
+                : "bg-muted/50 hover:border-border/30 hover:bg-secondary/50 border-transparent",
+            ]}
+          >
             <a
               href={`/posts/${post.id}/`}
               class="aspect-4/3 w-full shrink-0 overflow-hidden rounded-2xl md:w-70"

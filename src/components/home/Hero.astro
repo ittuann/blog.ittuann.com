@@ -24,14 +24,30 @@ import AvatarCard from "@/components/home/AvatarCard.tsx";
         Welcome to my {" "}
         <Highlighter
           client:load
-          action="underline"
-          color="#FF9800"
-          animationDuration={1200}
+          action="highlight"
+          color="var(--secondary)"
+          animationDuration={1000}
         >
-          digital garden
+          <span class="text-primary font-semibold">digital garden</span>
         </Highlighter>
         <br />
-        I write code during the day and write about life at night
+        I {" "}
+        <Highlighter
+          client:load
+          action="underline"
+          color="var(--primary)"
+          animationDuration={1200}
+        >
+          write code
+        </Highlighter>{" "} during the day and {" "}
+        <Highlighter
+          client:load
+          action="underline"
+          color="var(--chart-2)"
+          animationDuration={1400}
+        >
+          write about life
+        </Highlighter>{" "} at night
         <br />
         Grab a coffee, stay a while
       </p>
