@@ -10,6 +10,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.mjs";
 
 import sarasaMonoVariants from "./src/assets/fonts/sarasa-mono-sc/variants.mjs";
 
@@ -18,9 +19,9 @@ export default defineConfig({
   site: "https://blog.ittuann.com",
   output: "static",
   integrations: [
+    react(),
     mdx(),
     sitemap(),
-    react(),
     partytown({ config: { forward: ["dataLayer.push"] } }),
   ],
   vite: {
@@ -29,7 +30,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeHeadingIds, rehypeKatex],
+      rehypePlugins: [rehypeHeadingIds, rehypeHeadingAnchors, rehypeKatex],
     }),
     shikiConfig: {
       themes: {

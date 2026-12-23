@@ -22,7 +22,7 @@ const { title, description, pubDate, updatedDate, heroImage, tags, category } =
     <article>
       {/* frontmatter */}
       <div
-        class="prose dark:prose-invert prose-a:text-primary prose-a:break-words max-w-none pt-4"
+        class="prose dark:prose-invert prose-a:text-primary prose-a:break-words max-w-none pt-8"
       >
         <div class="text-left leading-none">
           {/* title */}
@@ -120,10 +120,17 @@ const { title, description, pubDate, updatedDate, heroImage, tags, category } =
 
       {/* content */}
       <div
+        data-article-content
         class="prose dark:prose-invert prose-a:text-primary prose-a:break-words prose-blockquote:border-l-primary prose-p:text-lg max-w-none py-4"
       >
         <slot />
       </div>
     </article>
   </main>
+
+  <script>
+    import { initHeadingAnchors } from "@/scripts/heading-anchors";
+
+    initHeadingAnchors();
+  </script>
 </Layout>
