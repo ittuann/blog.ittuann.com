@@ -203,3 +203,53 @@
   font-weight: var(--shiki-dark-font-weight) !important;
   text-decoration: var(--shiki-dark-text-decoration) !important;
 }
+
+/* Prose inline code styling (excludes fenced `<pre><code>` blocks and `.not-prose`).
+ * Unlayered so it overrides `@tailwindcss/typography` (emitted in `@layer utilities` by Tailwind v4),
+ * while `:where()` keeps specificity minimal.
+ */
+.prose {
+  & :where(:not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    @apply rounded-sm border border-primary/15 bg-secondary/55 text-secondary-foreground transition-[background-color,border-color] duration-200 ease-out motion-reduce:transition-none dark:border-primary/25 dark:bg-secondary/80;
+    font-size: 0.875em;
+    font-weight: inherit;
+    line-height: 1.4;
+    padding-inline: 0.35em;
+    padding-block: 0.125em;
+    margin-inline: 0.125em;
+    vertical-align: baseline;
+    overflow-wrap: break-word;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    corner-shape: squircle;
+
+    &:hover {
+      @apply border-primary/30 bg-secondary/90 dark:border-primary/40 dark:bg-secondary;
+    }
+
+    /* Remove Tailwind Typography's default backtick pseudo-elements */
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+
+  /* Preserve contextual text color inside links and headings */
+  & :where(:is(a, h1, h2, h3, h4, h5, h6) > code, :is(a, h1, h2, h3, h4, h5, h6) :not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    color: inherit;
+  }
+
+  /* Keep inline code upright inside italicized blockquotes */
+  & :where(blockquote > code, blockquote :not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-style: normal;
+  }
+
+  /* Strengthen chip affordance when inline code is inside a link */
+  & :where(a > code, a :not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    @apply border-primary/30;
+  }
+
+  & :where(a:hover > code, a:hover :not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    @apply border-primary/50 bg-secondary;
+  }
+}
