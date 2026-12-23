@@ -8,7 +8,7 @@ import AvatarCard from "@/components/home/AvatarCard.tsx";
 ---
 
 <section
-  class="mx-auto flex max-w-280 flex-col items-center gap-10 px-6 py-10 md:flex-row md:py-20"
+  class="relative z-10 mx-auto flex max-w-280 flex-col items-center gap-10 px-6 pt-10 pb-0 md:flex-row md:pt-20"
 >
   {/* Introduction */}
   <div class="space-y-4 md:w-1/2">
@@ -55,13 +55,16 @@ import AvatarCard from "@/components/home/AvatarCard.tsx";
   <AvatarCard client:idle className="w-full md:w-1/2" />
 </section>
 
-<div class="-mt-1">
+<div class="-mt-2 sm:-mt-5 md:-mt-8 lg:-mt-12 xl:-mt-14 2xl:-mt-16">
   <BlurFade client:visible inView delay={0.25}>
     <CurvedLoop
       client:visible
       marqueeText="air wish digital garden ✦"
-      speed={2}
-      curveAmount={100}
+      speed={1.4}
+      curveAmount={55}
+      shape="wave"
+      color="var(--muted-foreground)"
+      edgeFade={0.18}
       direction="right"
       interactive
       className=""
