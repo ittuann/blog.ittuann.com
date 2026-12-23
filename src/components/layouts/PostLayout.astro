@@ -1,8 +1,10 @@
 ---
 import { Image } from "astro:assets";
+import type { MarkdownHeading } from "astro";
 import type { CollectionEntry } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
 import Layout from "@/components/layouts/Layout.astro";
+import TableOfContents from "@/components/TableOfContents.tsx";
 import {
   IconFolder,
   IconTags,
@@ -10,16 +12,46 @@ import {
   IconCalendarClock,
 } from "@tabler/icons-react";
 
-type Props = CollectionEntry<"posts">["data"];
+type Props = CollectionEntry<"posts">["data"] & {
+  headings?: MarkdownHeading[];
+};
 
-const { title, description, pubDate, updatedDate, heroImage, tags, category } =
-  Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  tags,
+  category,
+  headings = [],
+} = Astro.props;
+
+/**
+ * Filter Markdown/MDX headings for the right-side section navigation:
+ * - Exclude GFM's visually-hidden Footnotes heading (`footnote-label`).
+ * - Include heading levels 1–4 for a scannable, well-proportioned outline.
+ */
+const tocHeadings = headings.filter(
+  (heading) =>
+    heading.slug !== "footnote-label" &&
+    heading.depth >= 1 &&
+    heading.depth <= 4,
+);
+const hasToc = tocHeadings.length > 0;
 ---
 
 <Layout title={`${title} | air wish`} description={description}>
-  <main class="mx-auto max-w-248 px-4">
+  <main
+    class:list={[
+      "mx-auto px-4",
+      hasToc
+        ? "max-w-248 xl:grid xl:max-w-none xl:grid-cols-[minmax(0,60rem)_16.5rem] xl:justify-center xl:gap-8 2xl:grid-cols-[minmax(0,1fr)_minmax(0,60rem)_minmax(16.5rem,1fr)] 2xl:gap-10"
+        : "max-w-248",
+    ]}
+  >
     {/* (248 - 4*2) = 240 = 960px = 1080p(1920x1080) / 2 */}
-    <article>
+    <article class={hasToc ? "min-w-0 2xl:col-start-2" : undefined}>
       {/* frontmatter */}
       <div
         class="prose dark:prose-invert prose-a:text-primary prose-a:break-words max-w-none pt-8"
@@ -126,6 +158,15 @@ const { title, description, pubDate, updatedDate, heroImage, tags, category } =
         <slot />
       </div>
     </article>
+
+    {
+      /* Right-side section navigation (sticky rail on xl+, floating pill on smaller screens) */
+      hasToc && (
+        <div class="xl:col-start-2 xl:pt-8 xl:pb-8 2xl:col-start-3 2xl:w-66 2xl:justify-self-start">
+          <TableOfContents client:idle headings={tocHeadings} />
+        </div>
+      )
+    }
   </main>
 
   <script>

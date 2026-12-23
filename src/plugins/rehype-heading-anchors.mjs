@@ -14,6 +14,11 @@ const HEADING_CLASSES = [
   "transition-[background-color,box-shadow]",
   "duration-700",
   "ease-out",
+  "focus:outline-none",
+  "focus-visible:ring-2",
+  "focus-visible:ring-ring",
+  "focus-visible:ring-offset-2",
+  "focus-visible:ring-offset-background",
   "data-[anchor-highlight=true]:bg-secondary/80",
   "data-[anchor-highlight=true]:ring-4",
   "data-[anchor-highlight=true]:ring-secondary/80",
@@ -196,6 +201,10 @@ export default function rehypeHeadingAnchors() {
         }
       }
       properties.className = classes;
+      // Allow programmatic focus when jumping via in-page section navigation links
+      if (properties.tabIndex === undefined) {
+        properties.tabIndex = -1;
+      }
 
       // Tabler IconHash paths for visual consistency with @tabler/icons-react
       const hashIcon = createIconSvg(

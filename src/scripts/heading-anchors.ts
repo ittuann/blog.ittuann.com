@@ -111,4 +111,14 @@ export function initHeadingAnchors(): void {
 
   // Highlight whenever the user navigates between sections via hash or browser history
   window.addEventListener("hashchange", highlightCurrentHash);
+
+  // Also highlight when a reader clicks a TOC link targeting the already-active hash
+  window.addEventListener("toc:navigate", (event: Event) => {
+    const id = (event as CustomEvent<{ id?: string }>).detail?.id;
+    if (!id) return;
+    const heading = document.getElementById(id);
+    if (heading && container.contains(heading)) {
+      highlightHeading(heading);
+    }
+  });
 }
