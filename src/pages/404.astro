@@ -1,0 +1,53 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/components/layouts/Layout.astro";
+import { BackgroundMatrix } from "@/components/BackgroundMatrix.tsx";
+import NotFoundScene, {
+  type WaypointPost,
+} from "@/components/NotFoundScene.tsx";
+
+// Sort all published blog posts newest-first at static build time
+const posts = (await getCollection("posts")).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+// Serialize lightweight waypoint metadata so client bundle stays compact
+const waypoints: WaypointPost[] = posts.map((post) => {
+  const d = new Date(post.data.pubDate);
+  const dateLabel = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return {
+    id: post.id,
+    title: post.data.title,
+    description: post.data.description,
+    category: post.data.category,
+    tags: post.data.tags,
+    pinned: post.data.pinned,
+    dateLabel,
+  };
+});
+
+// Tally top 8 tags across the archive for one-click topic recovery
+const tagCounts: Record<string, number> = {};
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
+  }
+}
+const topTags = Object.entries(tagCounts)
+  .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
+  .slice(0, 8)
+  .map(([tag]) => tag);
+---
+
+<Layout
+  title="404 Not Found :: air wish"
+  description="Drifted into the unmapped 60% of air wish's digital garden."
+>
+  <main
+    class="mx-auto w-full max-w-280 flex-grow px-6 pt-8 pb-12 wrap-break-word md:pt-14 md:break-normal"
+  >
+    <BackgroundMatrix client:idle />
+
+    <NotFoundScene client:idle posts={waypoints} topTags={topTags} />
+  </main>
+</Layout>
