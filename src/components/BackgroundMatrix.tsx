@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { motion } from "motion/react";
 
-// 定义元素接口
-interface BaseElement {
+/** Randomized placement and timing metadata for a single ambient geometric glyph. */
+interface AnimatedElement {
   id: string;
   x: number; // %
   y: number; // %
@@ -11,215 +10,246 @@ interface BaseElement {
   duration: number; // seconds
 }
 
-// 共享相同的结构
-type AnimatedElement = BaseElement;
+/** Consolidated scene state so mount initializes all shapes in a single React render pass. */
+interface MatrixScene {
+  squares: AnimatedElement[];
+  diamonds: AnimatedElement[];
+  crosses: AnimatedElement[];
+  circles: AnimatedElement[];
+  triangles: AnimatedElement[];
+  waves: AnimatedElement[];
+}
 
-// 生成随机属性的辅助函数
+/** Generates randomized coordinates, dimensions, and staggered animation timings. */
 const generateRandomElements = (
+  prefix: string,
   count: number,
   minSize: number,
   maxSize: number,
   maxDuration: number,
-): AnimatedElement[] => {
-  return Array.from({ length: count }).map(() => ({
-    id: Math.random().toString(36).substring(2, 9),
-    x: Math.random() * 100, // 随机 X 坐标 (%)
-    y: Math.random() * 100, // 随机 Y 坐标 (%)
-    size: Math.random() * (maxSize - minSize) + minSize, // 随机尺寸
-    delay: Math.random() * 5, // 随机延迟，错开动画时间
-    duration: Math.random() * maxDuration + 3, // 随机动画周期
+): AnimatedElement[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `${prefix}-${index}`,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    size: Math.random() * (maxSize - minSize) + minSize,
+    delay: Math.random() * 5,
+    duration: Math.random() * maxDuration + 3,
   }));
-};
 
-const CrossPattern = () => (
-  <div
-    className="absolute inset-0 opacity-60"
-    style={{
-      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 36 V 44 M 36 40 H 44' stroke='%23cbd5e1' stroke-width='1' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")`,
-      backgroundSize: "80px 80px",
-      backgroundPosition: "center center",
-    }}
-  />
+/**
+ * Pure GPU-compositor keyframe definitions (`transform` + `opacity` only, plus normalized SVG
+ * `stroke-dashoffset` for waves). Offloads all 50 infinite ambient animations off Framer Motion's
+ * main-thread JS RAF loop onto the browser compositor thread, and pauses automatically when hidden.
+ */
+const MATRIX_KEYFRAMES_CSS = `
+@keyframes bm-square {
+  0%, 100% { opacity: 0; transform: scale(0.8); }
+  50% { opacity: 0.8; transform: scale(1); }
+}
+@keyframes bm-diamond {
+  0%, 100% { opacity: 0; transform: rotate(45deg) scale(0.7); }
+  50% { opacity: 0.6; transform: rotate(90deg) scale(1.1); }
+}
+@keyframes bm-cross {
+  0% { opacity: 0; transform: rotate(0deg); }
+  50% { opacity: 0.7; transform: rotate(90deg); }
+  100% { opacity: 0; transform: rotate(180deg); }
+}
+@keyframes bm-circle {
+  0% { opacity: 0; transform: rotate(0deg) scale(0.8); }
+  50% { opacity: 0.4; transform: rotate(90deg) scale(1.1); }
+  100% { opacity: 0; transform: rotate(180deg) scale(0.8); }
+}
+@keyframes bm-triangle {
+  0% { opacity: 0; transform: rotate(0deg) scale(0.8); }
+  50% { opacity: 0.7; transform: rotate(120deg) scale(1.1); }
+  100% { opacity: 0; transform: rotate(240deg) scale(0.8); }
+}
+@keyframes bm-wave {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  50% { opacity: 0.65; stroke-dashoffset: 0; }
+  80% { opacity: 0.65; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+[data-bm-paused="true"] [data-bm-item] {
+  animation-play-state: paused !important;
+}
+`;
+
+const CrossPattern: React.FC = () => (
+  <svg
+    aria-hidden="true"
+    className="text-border absolute inset-0 h-full w-full opacity-75"
+  >
+    <defs>
+      <pattern
+        id="bm-cross-lattice"
+        width="80"
+        height="80"
+        patternUnits="userSpaceOnUse"
+      >
+        <path
+          d="M 40 36 V 44 M 36 40 H 44"
+          stroke="currentColor"
+          strokeWidth="1"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#bm-cross-lattice)" />
+  </svg>
 );
 
-// 纯十字点阵背景
+/** Static cross-grid backdrop without animated floating shapes. */
 export const BackgroundCross: React.FC = () => (
-  <div className="bg-background pointer-events-none fixed inset-0 z-[-1] overflow-hidden select-none">
+  <div
+    aria-hidden="true"
+    className="bg-background pointer-events-none fixed inset-0 z-[-1] overflow-hidden contain-strict select-none"
+  >
     <CrossPattern />
   </div>
 );
 
+/** Ambient geometric matrix backdrop powered by off-main-thread CSS compositor animations. */
 export const BackgroundMatrix: React.FC = () => {
-  // 使用接口定义状态类型
-  const [squares, setSquares] = useState<AnimatedElement[]>([]);
-  const [diamonds, setDiamonds] = useState<AnimatedElement[]>([]);
-  const [crosses, setCrosses] = useState<AnimatedElement[]>([]);
-  const [circles, setCircles] = useState<AnimatedElement[]>([]);
-  const [waves, setWaves] = useState<AnimatedElement[]>([]);
-  const [triangles, setTriangles] = useState<AnimatedElement[]>([]);
+  const [scene, setScene] = useState<MatrixScene | null>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    setSquares(generateRandomElements(6, 10, 40, 5));
-    setDiamonds(generateRandomElements(8, 12, 30, 6));
-    setCrosses(generateRandomElements(15, 10, 25, 4));
-    setCircles(generateRandomElements(12, 40, 100, 6));
-    setTriangles(generateRandomElements(6, 15, 35, 6));
-    setWaves(generateRandomElements(3, 30, 80, 8));
+    // Batch all shape groups into a single state transition on mount
+    setScene({
+      squares: generateRandomElements("sq", 6, 10, 40, 5),
+      diamonds: generateRandomElements("dm", 8, 12, 30, 6),
+      crosses: generateRandomElements("cr", 15, 10, 25, 4),
+      circles: generateRandomElements("ci", 12, 40, 100, 6),
+      triangles: generateRandomElements("tr", 6, 15, 35, 6),
+      waves: generateRandomElements("wv", 3, 30, 80, 8),
+    });
+
+    const syncVisibility = () => setPaused(document.hidden);
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", syncVisibility);
   }, []);
 
   return (
-    <div className="bg-background pointer-events-none fixed inset-0 z-[-1] overflow-hidden select-none">
-      {/* 十字点阵背景 */}
+    <div
+      aria-hidden="true"
+      data-bm-paused={paused ? "true" : undefined}
+      className="bg-background pointer-events-none fixed inset-0 z-[-1] overflow-hidden contain-strict select-none"
+    >
+      <style>{MATRIX_KEYFRAMES_CSS}</style>
+
+      {/* Static cross-dot lattice */}
       <CrossPattern />
 
-      {/* 1. 方块淡出 */}
-      {squares.map((sq) => (
-        <motion.div
+      {/* 1. Fading squares */}
+      {scene?.squares.map((sq) => (
+        <div
           key={sq.id}
-          className="absolute border border-slate-300/50 bg-slate-200/40"
+          data-bm-item=""
+          className="border-border/70 bg-muted/35 absolute border"
           style={{
             width: sq.size,
             height: sq.size,
             top: `${sq.y}%`,
             left: `${sq.x}%`,
-          }}
-          initial={{ opacity: 0 }}
-          animate={{
-            opacity: [0, 0.8, 0],
-            scale: [0.8, 1, 0.8],
-          }}
-          transition={{
-            duration: sq.duration,
-            repeat: Infinity,
-            delay: sq.delay,
-            ease: "easeInOut",
+            opacity: 0,
+            animation: `bm-square ${sq.duration.toFixed(2)}s ease-in-out ${sq.delay.toFixed(2)}s infinite`,
           }}
         />
       ))}
 
-      {/* 2. 菱形 — 方块旋转 45° */}
-      {diamonds.map((dm) => (
-        <motion.div
+      {/* 2. Rotating 45° diamonds */}
+      {scene?.diamonds.map((dm) => (
+        <div
           key={dm.id}
-          className="absolute border border-slate-400/50"
+          data-bm-item=""
+          className="border-muted-foreground/30 absolute border"
           style={{
             width: dm.size,
             height: dm.size,
             top: `${dm.y}%`,
             left: `${dm.x}%`,
-            rotate: 45,
-          }}
-          initial={{ opacity: 0 }}
-          animate={{
-            opacity: [0, 0.6, 0],
-            scale: [0.7, 1.1, 0.7],
-            rotate: [45, 90, 45],
-          }}
-          transition={{
-            duration: dm.duration,
-            repeat: Infinity,
-            delay: dm.delay,
-            ease: "easeInOut",
+            opacity: 0,
+            animation: `bm-diamond ${dm.duration.toFixed(2)}s ease-in-out ${dm.delay.toFixed(2)}s infinite`,
           }}
         />
       ))}
 
-      {/* 3. 旋转十字星标 */}
-      {crosses.map((cr) => (
-        <motion.div
+      {/* 3. Rotating cross reticles */}
+      {scene?.crosses.map((cr) => (
+        <div
           key={cr.id}
+          data-bm-item=""
           className="absolute flex items-center justify-center"
           style={{
             top: `${cr.y}%`,
             left: `${cr.x}%`,
             width: cr.size,
             height: cr.size,
-          }}
-          initial={{ opacity: 0 }}
-          animate={{
-            opacity: [0, 0.7, 0],
-            rotate: [0, 90, 180],
-          }}
-          transition={{
-            duration: cr.duration,
-            repeat: Infinity,
-            delay: cr.delay,
-            ease: "easeInOut",
+            opacity: 0,
+            animation: `bm-cross ${cr.duration.toFixed(2)}s ease-in-out ${cr.delay.toFixed(2)}s infinite`,
           }}
         >
           <div className="relative h-full w-full">
-            <div className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-slate-400" />
-            <div className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-slate-400" />
+            <div className="bg-muted-foreground/35 absolute top-1/2 left-0 h-px w-full -translate-y-1/2" />
+            <div className="bg-muted-foreground/35 absolute top-0 left-1/2 h-full w-px -translate-x-1/2" />
           </div>
-        </motion.div>
+        </div>
       ))}
 
-      {/* 4. 虚线圆圈 */}
-      {circles.map((ci) => (
-        <motion.div
+      {/* 4. Dashed orbital rings */}
+      {scene?.circles.map((ci) => (
+        <div
           key={ci.id}
-          className="absolute rounded-full border border-dashed border-slate-400"
+          data-bm-item=""
+          className="border-muted-foreground/35 absolute rounded-full border border-dashed"
           style={{
             width: ci.size,
             height: ci.size,
             top: `${ci.y}%`,
             left: `${ci.x}%`,
-          }}
-          initial={{ opacity: 0 }}
-          animate={{
-            opacity: [0, 0.4, 0],
-            rotate: [0, 180],
-            scale: [0.8, 1.1, 0.8],
-          }}
-          transition={{
-            duration: ci.duration,
-            repeat: Infinity,
-            delay: ci.delay,
-            ease: "linear",
+            opacity: 0,
+            animation: `bm-circle ${ci.duration.toFixed(2)}s linear ${ci.delay.toFixed(2)}s infinite`,
           }}
         />
       ))}
 
-      {/* 5. 三角形 旋转 */}
-      {triangles.map((tr) => (
-        <motion.svg
+      {/* 5. Rotating triangles */}
+      {scene?.triangles.map((tr) => (
+        <svg
           key={tr.id}
-          className="absolute overflow-visible"
+          data-bm-item=""
+          className="text-border absolute overflow-visible"
           style={{
             top: `${tr.y}%`,
             left: `${tr.x}%`,
             width: tr.size,
             height: tr.size,
+            opacity: 0,
+            animation: `bm-triangle ${tr.duration.toFixed(2)}s ease-in-out ${tr.delay.toFixed(2)}s infinite`,
           }}
           viewBox="0 0 100 100"
-          initial={{ opacity: 0, rotate: 0 }}
-          animate={{
-            opacity: [0, 0.7, 0],
-            scale: [0.8, 1.1, 0.8],
-            rotate: [0, 120, 240],
-          }}
-          transition={{
-            duration: tr.duration,
-            repeat: Infinity,
-            delay: tr.delay,
-            ease: "easeInOut",
-          }}
         >
           <polygon
             points="50,6 94,90 6,90"
             fill="none"
-            stroke="#cbd5e1"
+            stroke="currentColor"
             strokeWidth="4"
             strokeLinejoin="round"
           />
-        </motion.svg>
+        </svg>
       ))}
 
-      {/* 6. 波浪线 */}
-      {waves.map((wv) => (
-        <motion.svg
+      {/* 6. Self-drawing sine waves (uses normalized pathLength=1 instead of JS getTotalLength) */}
+      {scene?.waves.map((wv) => (
+        <svg
           key={wv.id}
-          className="absolute overflow-visible"
+          className="text-border absolute overflow-visible"
           style={{
             top: `${wv.y}%`,
             left: `${wv.x}%`,
@@ -228,27 +258,23 @@ export const BackgroundMatrix: React.FC = () => {
           }}
           viewBox="0 0 100 30"
         >
-          <motion.path
+          <path
+            data-bm-item=""
             d="M 0 15 Q 12.5 0, 25 15 T 50 15 T 75 15 T 100 15"
             fill="none"
-            stroke="#cbd5e1"
+            stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={{ opacity: 0, pathLength: 0 }}
-            animate={{
-              pathLength: [0, 1, 1, 1],
-              opacity: [0, 0.65, 0.65, 0],
-            }}
-            transition={{
-              duration: wv.duration,
-              repeat: Infinity,
-              delay: wv.delay,
-              ease: "easeInOut",
-              times: [0, 0.5, 0.8, 1],
+            pathLength={1}
+            strokeDasharray={1}
+            strokeDashoffset={1}
+            style={{
+              opacity: 0,
+              animation: `bm-wave ${wv.duration.toFixed(2)}s ease-in-out ${wv.delay.toFixed(2)}s infinite`,
             }}
           />
-        </motion.svg>
+        </svg>
       ))}
     </div>
   );

@@ -36,10 +36,10 @@ jobs:
       - name: Lint
         run: pnpm check
 
-      - name: Format
+      - name: Check Format
         run: |
-          pnpm format
-          pnpm typo
+          pnpm format:check
+          pnpm typo:check
 
       - name: Build
         run: pnpm build

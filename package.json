@@ -27,7 +27,8 @@
     "astro": "astro",
     "format": "prettier --write '**/*.{astro,js,jsx,mjs,ts,tsx,mts,css,scss,html,json,yaml,yml,toml,md,mdx}'",
     "format:check": "prettier --check '**/*.{astro,js,jsx,mjs,ts,tsx,mts,css,scss,html,json,yaml,yml,toml,md,mdx}'",
-    "typo": "prettier --write '**/*.{md,mdx}' && pnpm dlx case-police --fix",
+    "typo": "prettier --write '**/*.{md,mdx}' && case-police --fix",
+    "typo:check": "case-police",
     "spell": "uvx typos@latest -w"
   },
   "dependencies": {
@@ -64,6 +65,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "case-police": "^2.2.1",
     "prettier": "^3.8.3",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-autocorrect": "^0.4.3",

@@ -22,7 +22,11 @@ export default defineConfig({
     react(),
     mdx(),
     sitemap(),
-    partytown({ config: { forward: ["dataLayer.push"] } }),
+    partytown({
+      config: {
+        forward: ["dataLayer.push", "gtag", "clarity"],
+      },
+    }),
   ],
   vite: {
     plugins: [tailwindcss()],
