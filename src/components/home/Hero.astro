@@ -58,7 +58,7 @@ import AvatarCard from "@/components/home/AvatarCard.tsx";
         <div class="pt-6">
           <a
             href="/about"
-            class="bg-secondary/90 text-primary hover:bg-primary/50 inline-flex h-11 items-center justify-center rounded-md px-6 text-sm font-semibold transition-colors"
+            class="bg-secondary/90 text-primary hover:bg-primary/70 hover:text-primary-foreground inline-flex h-11 items-center justify-center rounded-md px-6 text-sm font-semibold transition-colors"
           >
             More about me
           </a>
@@ -71,13 +71,14 @@ import AvatarCard from "@/components/home/AvatarCard.tsx";
   <AvatarCard client:idle className="w-full md:w-1/2" />
 </section>
 
-<div class="-mt-2 sm:-mt-5 md:-mt-8 lg:-mt-12 xl:-mt-14 2xl:-mt-16">
+<div class="mt-2 md:-mt-4">
   <BlurFade client:visible inView delay={0.25}>
     <CurvedLoop
       client:visible
       marqueeText="air wish digital garden ✦"
       speed={1.4}
       curveAmount={55}
+      fontSize={20}
       shape="wave"
       color="var(--muted-foreground)"
       edgeFade={0.18}

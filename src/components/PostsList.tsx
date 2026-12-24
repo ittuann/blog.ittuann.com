@@ -67,7 +67,7 @@ export default function PostsList({ posts, heroImages }: Props) {
             className={[
               "flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
               !selectedTag
-                ? "bg-primary text-card"
+                ? "bg-primary text-primary-foreground"
                 : "border-border text-foreground hover:bg-secondary/50 border",
             ].join(" ")}
           >
@@ -76,7 +76,7 @@ export default function PostsList({ posts, heroImages }: Props) {
               className={[
                 "rounded-full px-1.5 py-0.5 text-xs leading-none",
                 !selectedTag
-                  ? "bg-card/20 text-card"
+                  ? "bg-primary-foreground/20 text-primary-foreground"
                   : "bg-muted text-muted-foreground",
               ].join(" ")}
             >
@@ -91,7 +91,7 @@ export default function PostsList({ posts, heroImages }: Props) {
               className={[
                 "flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
                 selectedTag === tag
-                  ? "bg-primary text-card"
+                  ? "bg-primary text-primary-foreground"
                   : "border-border text-foreground hover:bg-secondary/50 border",
               ].join(" ")}
             >
@@ -100,7 +100,7 @@ export default function PostsList({ posts, heroImages }: Props) {
                 className={[
                   "rounded-full px-1.5 py-0.5 text-xs leading-none",
                   selectedTag === tag
-                    ? "bg-card/20 text-card"
+                    ? "bg-primary-foreground/20 text-primary-foreground"
                     : "bg-muted text-muted-foreground",
                 ].join(" ")}
               >
