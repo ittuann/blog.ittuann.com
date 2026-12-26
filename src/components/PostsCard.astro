@@ -55,7 +55,7 @@ const { posts, transparent = true } = Astro.props;
               <a href={`/posts/${post.id}/`} class="block">
                 <h3 class="text-foreground group-hover:text-primary mb-2.5 text-lg font-semibold transition-colors">
                   {/* 文字下划线 */}
-                  <span class="bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_0.1rem] bg-bottom-left bg-no-repeat pb-0.5 transition-[background-size,color] duration-400 ease-out group-hover:bg-size-[100%_0.125rem] motion-reduce:transition-none">
+                  <span class="bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_0.25rem] bg-bottom-left bg-no-repeat pb-1 transition-[background-size,color] duration-400 ease-out group-hover:bg-size-[100%_0.25rem] motion-reduce:transition-none">
                     {post.data.title}
                   </span>
                 </h3>
