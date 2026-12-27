@@ -78,7 +78,7 @@ const INDENT_CLASSES: readonly string[] = ["ps-4", "ps-6.5", "ps-9", "ps-11"];
 
 /** Shared Tailwind CSS 4 utility classes for the scrollable TOC container. */
 const SCROLLER_BASE_CLASSES =
-  "overflow-y-auto overscroll-contain scroll-py-6 pe-2 [scrollbar-width:thin] [scrollbar-color:color-mix(in_oklch,var(--muted-foreground)_45%,transparent)_transparent]";
+  "overflow-y-auto overscroll-contain scroll-py-6 pe-2 [scrollbar-width:thin] [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_45%,transparent)_transparent]";
 
 /** Formats an integer index/count with a leading zero for clean monospace alignment. */
 function formatIndex(value: number): string {

@@ -12,6 +12,7 @@ export function AvatarCard({ className }: { className?: string }) {
     >
       <div className="relative">
         <motion.div
+          aria-hidden="true"
           animate={{ y: [0, 15, 0], rotate: [-5, 5, -5] }}
           transition={{
             repeat: Infinity,
@@ -24,6 +25,7 @@ export function AvatarCard({ className }: { className?: string }) {
           ✦
         </motion.div>
         <motion.div
+          aria-hidden="true"
           animate={{ y: [0, -20, 0], rotate: [0, 45, 0] }}
           transition={{
             repeat: Infinity,
@@ -31,11 +33,12 @@ export function AvatarCard({ className }: { className?: string }) {
             ease: "easeInOut",
             delay: 1,
           }}
-          className="absolute top-5 right-2 z-1 text-4xl font-bold text-blue-400 opacity-80"
+          className="text-chart-2 absolute top-5 right-2 z-1 text-4xl font-bold opacity-80"
         >
           +
         </motion.div>
         <motion.div
+          aria-hidden="true"
           animate={{ y: [0, 10, 0], x: [0, -5, 0] }}
           transition={{
             repeat: Infinity,
@@ -43,14 +46,15 @@ export function AvatarCard({ className }: { className?: string }) {
             ease: "easeInOut",
             delay: 1.5,
           }}
-          className="absolute right-5 -bottom-2 z-1 text-2xl font-bold text-gray-400 opacity-60"
+          className="text-muted-foreground absolute right-5 -bottom-2 z-1 text-2xl font-bold opacity-60"
         >
           #
         </motion.div>
         <motion.div
+          aria-hidden="true"
           animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
           transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-          className="absolute bottom-5 left-5 z-1 h-3 w-3 rounded-full bg-blue-300"
+          className="bg-chart-1 absolute bottom-5 left-5 z-1 h-3 w-3 rounded-full"
         />
 
         <motion.div

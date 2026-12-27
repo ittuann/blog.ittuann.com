@@ -23,7 +23,7 @@ const { posts, transparent = true } = Astro.props;
       <BlurFade client:visible inView delay={0.1}>
         <MagicCard
           client:visible
-          gradientColor="#7fabde"
+          gradientColor="color-mix(in oklab, var(--primary) 42%, var(--secondary))"
           gradientOpacity={transparent ? 0.35 : 0.8}
           gradientSize={150}
           gradientBorderColor="transparent"

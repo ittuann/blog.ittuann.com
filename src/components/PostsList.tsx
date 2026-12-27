@@ -63,6 +63,7 @@ export default function PostsList({ posts, heroImages }: Props) {
       {sortedTags.length > 0 && (
         <div className="mb-8 flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={() => handleTagChange(null)}
             className={[
               "flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
@@ -87,6 +88,7 @@ export default function PostsList({ posts, heroImages }: Props) {
           {sortedTags.map(([tag, count]) => (
             <button
               key={tag}
+              type="button"
               onClick={() => handleTagChange(tag)}
               className={[
                 "flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
@@ -151,10 +153,7 @@ export default function PostsList({ posts, heroImages }: Props) {
                         <div className="bg-border size-2 rounded-full" />
                       )}
                     </div>
-                    <a
-                      href={`/posts/${post.id}/`}
-                      className="group hover:border-border/30 hover:bg-muted/40 -mr-2.5 ml-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-transparent p-2 transition-all sm:ml-2 sm:gap-3 sm:p-2.5"
-                    >
+                    <article className="group hover:border-border/30 hover:bg-muted/40 has-[a:focus-visible]:outline-ring relative -mr-2.5 ml-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-transparent p-2 transition-all has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 sm:ml-2 sm:gap-3 sm:p-2.5">
                       <div className="aspect-4/3 w-16 shrink-0 overflow-hidden rounded-xl sm:w-18">
                         <img
                           src={heroImages[post.id]}
@@ -165,8 +164,15 @@ export default function PostsList({ posts, heroImages }: Props) {
                         />
                       </div>
                       <div className="flex min-w-0 flex-col gap-1.5">
-                        <h3 className="text-foreground group-hover:text-primary line-clamp-2 text-sm leading-snug font-semibold transition-colors">
-                          {post.data.title}
+                        <h3 className="text-foreground group-hover:text-primary text-sm leading-snug font-semibold transition-colors">
+                          <a
+                            href={`/posts/${post.id}/`}
+                            className="after:absolute after:inset-0 focus-visible:outline-none"
+                          >
+                            <span className="line-clamp-2">
+                              {post.data.title}
+                            </span>
+                          </a>
                         </h3>
                         <p className="text-muted-foreground line-clamp-2 text-xs leading-snug">
                           {post.data.description}
@@ -182,16 +188,13 @@ export default function PostsList({ posts, heroImages }: Props) {
                           ))}
                           {post.data.tags.length > 0 && (
                             <span className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
-                              <IconTags size={14} stroke={2} />
+                              <IconTags size={14} stroke={2} aria-hidden="true" />
                               {post.data.tags.map((tag) => (
                                 <button
                                   key={tag}
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    handleTagChange(tag);
-                                  }}
-                                  className="hover:text-primary cursor-pointer transition-colors"
+                                  type="button"
+                                  onClick={() => handleTagChange(tag)}
+                                  className="hover:text-primary relative z-10 cursor-pointer transition-colors"
                                 >
                                   #{tag}
                                 </button>
@@ -200,7 +203,7 @@ export default function PostsList({ posts, heroImages }: Props) {
                           )}
                         </div>
                       </div>
-                    </a>
+                    </article>
                   </div>
                 );
               })}
