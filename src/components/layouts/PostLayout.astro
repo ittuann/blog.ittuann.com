@@ -55,116 +55,153 @@ const hasToc = tocHeadings.length > 0;
       data-pagefind-body
       class={hasToc ? "min-w-0 2xl:col-start-2" : undefined}
     >
-      {/* frontmatter */}
-      <div
-        class="prose dark:prose-invert prose-a:text-primary prose-a:break-words max-w-none pt-8"
-      >
-        <div class="text-left leading-none">
-          {/* title */}
-          <h1
-            data-pagefind-meta="title"
-            data-pagefind-weight="7"
-            class="mb-1 text-4xl leading-tight"
-          >
-            {title}
-          </h1>
-          {/* description */}
-          <p
-            data-pagefind-meta="description"
-            data-pagefind-weight="3"
-            class="text-secondary-foreground mt-0 mb-3 text-2xl tracking-tight"
-          >
-            {description}
-          </p>
-          {/* meta row: category + tags / dates */}
-          <div class="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-            {/* category, tags */}
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {/* Masthead & frontmatter */}
+      <header class={"pt-8 pb-7 break-normal wrap-break-word sm:pt-10 sm:pb-8"}>
+        {/* Title */}
+        <h1
+          data-pagefind-meta="title"
+          data-pagefind-weight="7"
+          class="text-foreground text-2xl leading-snug font-bold tracking-tight text-balance sm:text-3xl lg:text-4xl"
+        >
+          {title}
+        </h1>
+
+        {/* description / summary */}
+        {
+          description && (
+            <p
+              data-pagefind-meta="description"
+              data-pagefind-weight="3"
+              class="text-secondary-foreground mt-4 text-base leading-relaxed text-pretty sm:mt-5 sm:text-lg sm:leading-relaxed"
+            >
+              {description}
+            </p>
+          )
+        }
+
+        {/* Metadata: category, tags, and dates */}
+        <div
+          class="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm leading-normal sm:mt-6"
+        >
+          {
+            category.length > 0 && (
               <div
-                class="text-secondary-foreground flex items-center gap-2 tracking-tight"
+                class="text-foreground/85 inline-flex items-center gap-1.5 font-medium"
                 title="Category"
               >
                 <IconFolder
-                  className="size-4 shrink-0"
-                  stroke={2}
-                  aria-label="Category"
+                  className="text-primary/80 size-4 shrink-0"
+                  stroke={1.75}
+                  aria-hidden="true"
                 />
-                <span class="text-sm">
-                  {
-                    category.map((cat, idx) => (
-                      <>
-                        {idx > 0 && " · "}
-                        <span data-pagefind-filter="category">{cat}</span>
-                      </>
-                    ))
-                  }
+                <span class="sr-only">Category: </span>
+                <span>
+                  {category.map((cat, idx) => (
+                    <>
+                      {idx > 0 && (
+                        <span
+                          aria-hidden="true"
+                          class="text-muted-foreground mx-1"
+                        >
+                          ·
+                        </span>
+                      )}
+                      <span data-pagefind-filter="category">{cat}</span>
+                    </>
+                  ))}
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <IconTags
-                  className="text-secondary-foreground size-4 shrink-0"
-                  stroke={2}
-                  aria-label="Tags"
-                />
-                {
-                  tags.map((tag) => (
-                    <a
-                      href={`/posts?tag=${encodeURIComponent(tag)}`}
-                      data-pagefind-filter="tag"
-                      class="text-primary hover:bg-secondary/80 rounded-full px-2 py-1 text-sm font-semibold no-underline transition-colors"
-                    >
-                      {tag}
-                    </a>
-                  ))
-                }
-              </div>
-            </div>
+            )
+          }
 
-            <span
-              aria-hidden="true"
-              class="text-secondary-foreground/40 hidden text-lg leading-none font-light select-none sm:inline"
-            >
-              /
-            </span>
-            {/* dates */}
-            <div
-              data-pagefind-ignore
-              class="text-secondary-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm italic"
-            >
-              <span
-                data-pagefind-meta="date"
-                data-pagefind-sort="date"
-                class="flex items-center gap-1.5"
-                title="Published"
-              >
-                <IconCalendar
-                  className="size-4 shrink-0"
-                  stroke={2}
-                  aria-label="Published"
+          {/* tag pills */}
+          {
+            tags.length > 0 && (
+              <div class="inline-flex flex-wrap items-center gap-0.5">
+                <IconTags
+                  className="text-primary/80 size-4 shrink-0"
+                  stroke={1.75}
+                  aria-hidden="true"
                 />
+                <ul
+                  aria-label="Post tags"
+                  class="flex flex-wrap items-center gap-1"
+                >
+                  {tags.map((tag) => (
+                    <li>
+                      <a
+                        href={`/posts?tag=${encodeURIComponent(tag)}`}
+                        class="group text-foreground/85 hover:border-primary/45 hover:bg-secondary/75 hover:text-primary focus-visible:ring-ring dark:hover:border-primary/55 dark:hover:bg-secondary inline-flex items-center gap-0.5 rounded-full border border-transparent bg-transparent px-1.5 py-0.5 text-sm leading-tight font-medium no-underline transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none"
+                      >
+                        <span
+                          aria-hidden="true"
+                          data-pagefind-ignore
+                          class="text-muted-foreground group-hover:text-primary/75 font-normal transition-colors duration-200 select-none motion-reduce:transition-none"
+                        >
+                          #
+                        </span>
+                        <span data-pagefind-filter="tag">{tag}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+
+          {
+            (category.length > 0 || tags.length > 0) && (
+              <span
+                aria-hidden="true"
+                class="text-border hidden text-lg leading-none font-light select-none sm:inline-block"
+              >
+                /
+              </span>
+            )
+          }
+
+          {/* date: Publication & last-updated dates */}
+          <div
+            data-pagefind-ignore
+            class="flex flex-wrap items-center gap-x-4 gap-y-1.5 tabular-nums"
+          >
+            <span class="inline-flex items-center gap-1.5" title="Published">
+              <IconCalendar
+                className="size-4 shrink-0 opacity-90"
+                stroke={1.75}
+                aria-hidden="true"
+              />
+              <span class="sr-only">Published </span>
+              <span data-pagefind-meta="date" data-pagefind-sort="date">
                 <FormattedDate date={pubDate} />
               </span>
-              {
-                updatedDate && (
-                  <span class="flex items-center gap-1.5" title="Last updated">
-                    <IconCalendarClock
-                      className="size-4 shrink-0"
-                      stroke={2}
-                      aria-label="Last updated"
-                    />
-                    <FormattedDate date={updatedDate} />
+            </span>
+
+            {
+              updatedDate && (
+                <span
+                  class="inline-flex items-center gap-1.5"
+                  title="Last updated"
+                >
+                  <IconCalendarClock
+                    className="size-4 shrink-0 opacity-90"
+                    stroke={1.75}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Updated <FormattedDate date={updatedDate} />
                   </span>
-                )
-              }
-            </div>
+                </span>
+              )
+            }
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* heroImage: 960x540 = 1080p(1920x1080) / 2 */}
-      <div class="w-full">
-        {
-          heroImage && (
+      {/* Hero image: 960x540 = 1080p(1920x1080) / 2 */}
+      {
+        heroImage && (
+          <figure class="mb-6 w-full sm:mb-8">
             <Image
               width={960}
               height={540}
@@ -172,16 +209,16 @@ const hasToc = tocHeadings.length > 0;
               src={heroImage}
               alt="Post hero image"
               data-pagefind-meta="image[src], image_alt[alt]"
-              class="mx-auto block h-auto w-full rounded-xl shadow-lg"
+              class="border-border/50 mx-auto block h-auto w-full rounded-xl border shadow-lg"
             />
-          )
-        }
-      </div>
+          </figure>
+        )
+      }
 
-      {/* content */}
+      {/* Article content */}
       <div
         data-article-content
-        class="prose dark:prose-invert prose-a:text-primary prose-a:break-words prose-blockquote:border-l-primary prose-p:text-lg max-w-none py-4"
+        class="prose dark:prose-invert prose-a:text-primary prose-a:break-words prose-blockquote:border-l-primary prose-p:text-lg/loose max-w-none pt-6 leading-loose"
       >
         <slot />
       </div>
@@ -190,7 +227,7 @@ const hasToc = tocHeadings.length > 0;
     {
       /* Right-side section navigation (sticky rail on xl+, floating pill on smaller screens) */
       hasToc && (
-        <div class="xl:col-start-2 xl:pt-8 xl:pb-8 2xl:col-start-3 2xl:w-66 2xl:justify-self-start">
+        <div class="xl:col-start-2 xl:pt-10 xl:pb-8 2xl:col-start-3 2xl:w-66 2xl:justify-self-start">
           <TableOfContents client:idle headings={tocHeadings} />
         </div>
       )
