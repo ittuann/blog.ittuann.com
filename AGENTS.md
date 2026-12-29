@@ -78,7 +78,9 @@ Most color variables come in pairs: a surface and a foreground that meets contra
 
 Directory `src/components/ui/` is only used to contain shadcn/ui (Magic UI and React Bits) components code.
 
-The `@theme` directive in `global.css`. No `tailwind.config.*` file.
+No `tailwind.config.*` file.
+
+The `@theme` directive in `global.css`.
 
 Dark mode is toggled via the `.dark` class on the root element, stored in `localStorage` under the `theme` key (you can refer to see `ThemeToggle.tsx` and the inline script in `BaseHead.astro`).
 

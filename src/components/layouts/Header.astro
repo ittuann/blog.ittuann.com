@@ -1,4 +1,5 @@
 ---
+import SiteSearch from "@/components/SiteSearch.tsx";
 import ThemeToggle from "./ThemeToggle.tsx";
 import HighlightLink from "@/components/HighlightLink.tsx";
 
@@ -44,8 +45,9 @@ const subpath = pathname.match(/[^\/]+/g);
       }
     </nav>
 
-    {/* Theme Toggle */}
-    <div class="text-primary flex items-center gap-1">
+    {/* Search & Theme Toggle */}
+    <div class="text-primary flex items-center gap-1.5">
+      <SiteSearch client:idle />
       <ThemeToggle client:idle />
     </div>
   </div>

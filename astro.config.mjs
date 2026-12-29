@@ -13,6 +13,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.mjs";
 
 import sarasaMonoVariants from "./src/assets/fonts/sarasa-mono-sc/variants.mjs";
+import pagefind from "./src/integrations/pagefind";
 
 // https://astro.build/config
 export default defineConfig({
@@ -27,6 +28,7 @@ export default defineConfig({
         forward: ["dataLayer.push", "gtag", "clarity"],
       },
     }),
+    pagefind(),
   ],
   vite: {
     plugins: [tailwindcss()],

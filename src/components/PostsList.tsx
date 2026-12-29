@@ -1,6 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import type { CollectionEntry } from "astro:content";
-import { IconTags, IconSparkleHighlight } from "@tabler/icons-react";
+import {
+  IconTags,
+  IconSparkleHighlight,
+  IconSearch,
+} from "@tabler/icons-react";
 
 interface Props {
   posts: CollectionEntry<"posts">[];
@@ -59,9 +63,21 @@ export default function PostsList({ posts, heroImages }: Props) {
 
   return (
     <section className="mx-auto max-w-280 px-4 py-8 sm:px-6 sm:py-12">
-      {/* Tag Filter Bar */}
+      {/* Tag Filter Bar & Full-Text Search Trigger */}
       {sortedTags.length > 0 && (
-        <div className="mb-8 flex flex-wrap gap-2">
+        <div className="mb-8 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("site-search:open"))
+            }
+            aria-label="Open full-text search"
+            className="border-primary/30 bg-secondary/75 text-primary hover:bg-secondary focus-visible:ring-ring flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <IconSearch size={15} stroke={2} aria-hidden="true" />
+            <span>Search</span>
+          </button>
+
           <button
             type="button"
             onClick={() => handleTagChange(null)}
